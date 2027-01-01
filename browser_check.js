@@ -1,5 +1,6 @@
 // Six-stage browser check. Runs in a hosted Playwright worker once Chromium is available.
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-core');
+const chromiumBin = require('@sparticuz/chromium').default;
 
 async function checkForm({ url, fields = {}, successText = '', inboxVerifier = null }) {
   const report = {
@@ -12,7 +13,7 @@ async function checkForm({ url, fields = {}, successText = '', inboxVerifier = n
     inbox: { status: 'NOT_TESTED', detail: '' },
     overall: 'FAIL'
   };
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: chromiumBin.args, executablePath: await chromiumBin.executablePath(), defaultViewport: chromiumBin.defaultViewport });
   const page = await browser.newPage();
   try {
     const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
