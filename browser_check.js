@@ -12,7 +12,8 @@ async function checkForm({ url, fields = {}, successText = '', inboxVerifier = n
     inbox: { status: 'NOT_TESTED', detail: '' },
     overall: 'FAIL'
   };
-  const chromiumBin = (await import('@sparticuz/chromium')).default;
+  const chromiumModule = await import('@sparticuz/chromium');
+  const chromiumBin = chromiumModule.default || chromiumModule;
   const browser = await chromium.launch({ headless: true, args: chromiumBin.args, executablePath: await chromiumBin.executablePath(), defaultViewport: chromiumBin.defaultViewport });
   const page = await browser.newPage();
   try {
