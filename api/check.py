@@ -6,6 +6,7 @@ from pydantic import BaseModel
 app = FastAPI()
 class CheckRequest(BaseModel): url: str
 @app.post('/')
+@app.post('/api/check')
 def check(request: CheckRequest):
     target=request.url.strip()
     if not target.startswith(('http://','https://')): raise HTTPException(400,'url must be an http or https URL')
