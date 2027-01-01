@@ -6,6 +6,7 @@ the API refuses to pretend a check was stored when those services are absent.
 import json, os
 from urllib.request import Request, urlopen
 from urllib.parse import urlparse
+import re
 from http.server import BaseHTTPRequestHandler
 
 class handler(BaseHTTPRequestHandler):
@@ -20,9 +21,12 @@ class handler(BaseHTTPRequestHandler):
         try:
             size=int(self.headers.get('Content-Length','0'))
             data=json.loads(self.rfile.read(size) or b'{}')
-            target=data.get('url','').strip()
-            if not target or urlparse(target).scheme not in ('http','https'):
+            target=str(data.get('url','')).strip()
+            if not target.startswith(('http://','https://')):
                 return self.send_json(400, {'error':'url must be an http or https URL'})
+            parsed=urlparse(target)
+            if not parsed.netloc or not re.fullmatch(r'[A-Za-z0-9.-]+(?::[0-9]+)?', parsed.netloc):
+                return self.send_json(400, {'error':'invalid website hostname'})
             req=Request(target,headers={'User-Agent':'FormGuard/1.0'})
             with urlopen(req,timeout=15) as response:
                 body=response.read().lower(); status=response.status
