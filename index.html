@@ -36,7 +36,7 @@
       const url = new FormData(event.currentTarget).get('demo-url');
       result.className = 'demo-result running'; result.textContent = 'Requesting live page…';
       time.textContent = 'Running';
-      try { const response = await fetch('/api/check', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url})}); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'The live check failed'); result.className = 'demo-result ' + (data.passed ? 'success' : 'failure'); result.textContent = data.passed ? 'PASS · Page loaded · Form found · HTTP ' + data.status_code : 'FAIL · ' + (data.error || 'No form found on this page'); time.textContent = 'Just now'; } catch (error) { result.className = 'demo-result failure'; result.textContent = 'CHECK ERROR · ' + error.message; time.textContent = 'Failed'; }
+      try { const response = await fetch('/api/browser-check', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url,fields:{},successText:''})}); const data = await response.json(); if (!response.ok && !data.overall) throw new Error(data.error || 'The live check failed'); result.className = 'demo-result ' + (data.overall === 'PASS' ? 'success' : 'failure'); result.textContent = data.overall === 'PASS' ? 'PASS · Complete journey verified' : 'FAIL · ' + (data.error || 'Browser check did not pass'); time.textContent = 'Just now'; } catch (error) { result.className = 'demo-result failure'; result.textContent = 'CHECK ERROR · ' + error.message; time.textContent = 'Failed'; }
     });
   </script>
 </body></html>
